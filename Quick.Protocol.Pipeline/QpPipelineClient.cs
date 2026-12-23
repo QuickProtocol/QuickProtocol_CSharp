@@ -10,6 +10,8 @@ namespace Quick.Protocol.Pipeline
     {
         private readonly QpPipelineClientOptions options;
         private NamedPipeClientStream pipeClientStream;
+        protected override bool ReadFromStreamReturnZeroMeansFault => false;
+
         public QpPipelineClient(QpPipelineClientOptions options) : base(options)
         {
             this.options = options;
