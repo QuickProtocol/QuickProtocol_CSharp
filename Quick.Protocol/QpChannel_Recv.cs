@@ -8,6 +8,7 @@ using Quick.Utils;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 
 namespace Quick.Protocol
 {
@@ -17,7 +18,7 @@ namespace Quick.Protocol
         /// 从流中读取返回0是否代表错误
         /// </summary>
         protected virtual bool ReadFromStreamReturnZeroMeansFault { get; } = true;
-        private DateTime lastReadDataTime;
+
         /// <summary>
         /// 当读取出错时
         /// </summary>
@@ -34,18 +35,23 @@ namespace Quick.Protocol
             while (!token.IsCancellationRequested)
             {
                 await Task.Delay(1000, token);
-                var sp = DateTime.Now - lastReadDataTime;
-                if (sp.TotalMilliseconds > TransportTimeout)
+                if (readDataStopwatch.ElapsedMilliseconds > TransportTimeout)
                     throw new TimeoutException();
             }
         }
+
+        private Stopwatch readDataStopwatch = new Stopwatch();
 
         private async Task FillRecvPipeAsync(Stream stream, PipeWriter writer, CancellationToken token)
         {
             while (!token.IsCancellationRequested)
             {
                 var memory = writer.GetMemory(minimumBufferSize);
+
+                readDataStopwatch.Restart();
                 int bytesRead = await stream.ReadAsync(memory, token);
+                readDataStopwatch.Stop();
+
                 if (bytesRead < 0)
                     throw new EndOfStreamException();
                 if (bytesRead == 0)
@@ -55,7 +61,6 @@ namespace Quick.Protocol
                     await Task.Delay(100, token);
                     continue;
                 }
-                lastReadDataTime = DateTime.Now;
                 if (Options.EnableNetstat)
                 {
                     BytesReceived += bytesRead;
@@ -230,7 +235,6 @@ namespace Quick.Protocol
 
         protected void BeginReadPackage(CancellationToken token)
         {
-            lastReadDataTime = DateTime.Now;
             var pipe = new Pipe();
             //检查接收超时
             _ = Task.Run(async () =>

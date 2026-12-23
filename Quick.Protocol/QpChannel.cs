@@ -323,6 +323,7 @@ namespace Quick.Protocol
 
                 shouldRaiseDisconnectedEvent = IsConnected;
                 IsConnected = false;
+                readDataStopwatch.Stop();
 
                 InitChannelStream(null);
                 ClearCommandDict();
