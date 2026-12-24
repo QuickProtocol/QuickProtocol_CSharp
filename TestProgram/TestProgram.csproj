@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Quick.Build" Version="1.0.20" />
+    <PackageReference Include="Quick.Build" Version="1.0.25" />
   </ItemGroup>
 
 </Project>
