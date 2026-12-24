@@ -27,10 +27,6 @@ jobs:
             rid: linux-x64
           - os: ubuntu-24.04-arm   # 原生 arm64 runner，避免交叉编译的 sysroot 问题
             rid: linux-arm64
-          - os: macos-latest       # Apple Silicon，原生编译 osx-arm64
-            rid: osx-arm64
-          - os: macos-latest       # 在 arm64 上交叉编译 osx-x64
-            rid: osx-x64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
